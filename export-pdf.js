@@ -9,6 +9,8 @@
 		{ id: 'esgoto', label: 'ESGOTO', color: '#cc6600' },
 		{ id: 'bairros', label: 'BAIRROS', color: '#ffeb3b' },
 		{ id: 'bacias', label: 'BACIAS DE ABASTECIMENTO', color: '#00aacc' },
+		{ id: 'zona-expansao', label: 'ZONA DE EXPANSÃO', color: '#a855f7' },
+		{ id: 'contrato-esgoto', label: 'CONTRATO DE ESGOTO', color: '#ffffff' },
 		{ id: 'rede-agua', label: 'REDE DE ÁGUA', color: '#0099ff' },
 		{ id: 'rede-esgoto', label: 'REDE DE ESGOTO', color: '#ff0000' },
 		{ id: 'esgoto-calor', label: 'ESGOTO (Mapa de Calor)', color: '#ff6600' }
@@ -80,7 +82,7 @@
 	}
 
 	function loadImageDataUrl(src) {
-		return fetch(src)
+		return fetch(encodeURI(src))
 			.then(response => {
 				if (!response.ok) throw new Error(`Falha ao carregar ${src}`);
 				return response.blob();
@@ -236,7 +238,7 @@
 
 	function drawActiveLayersOnCanvas(ctx, mapEl) {
 		// Ordem: polígonos/linhas primeiro, depois pontos, depois heat por cima se ativo
-		const drawOrder = ['bairros', 'bacias', 'rede-agua', 'rede-esgoto', 'geral', 'agua', 'esgoto'];
+		const drawOrder = ['zona-expansao', 'contrato-esgoto', 'bairros', 'bacias', 'rede-agua', 'rede-esgoto', 'geral', 'agua', 'esgoto'];
 		drawOrder.forEach(id => {
 			const layer = layerGroups[id];
 			if (layer && map.hasLayer(layer)) {
@@ -404,7 +406,7 @@
 
 		try {
 			const [logoDataUrl, mapCanvas] = await Promise.all([
-				loadImageDataUrl('LOGO/AMAEGIS.jpg'),
+				loadImageDataUrl('LOGO/LOGO AMAE.png'),
 				captureMapCanvas()
 			]);
 
@@ -426,7 +428,7 @@
 			doc.rect(0, 0, pageW, headerH, 'F');
 
 			try {
-				doc.addImage(logoDataUrl, 'JPEG', margin, 3.5, 16, 16);
+				doc.addImage(logoDataUrl, 'PNG', margin, 5, 52, 14);
 			} catch (e) {
 				console.warn('Logo não inserida no PDF:', e);
 			}
@@ -436,12 +438,12 @@
 			doc.setFontSize(13);
 			doc.text(
 				'WebGIS AMAE – Sistema de Informações Geográficas (Rio Verde/GO)',
-				margin + 20,
+				margin + 56,
 				10
 			);
 			doc.setFont('helvetica', 'normal');
 			doc.setFontSize(9);
-			doc.text(`Emissão: ${formatEmissionDate()}`, margin + 20, 16);
+			doc.text(`Emissão: ${formatEmissionDate()}`, margin + 56, 16);
 
 			const mapTop = headerH + 6;
 			const footerH = 36;

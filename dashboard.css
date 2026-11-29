@@ -49,16 +49,9 @@ html, body {
 	object-fit: contain;
 }
 
-.logo-rio-verde {
-	max-width: 220px;
-	height: 112px;
-	order: 2;
-}
-
-.logo-amaegis {
-	max-width: 200px;
-	height: 112px;
-	order: 1;
+.logo-amae {
+	max-width: 300px;
+	height: 96px;
 }
 
 .header-title {
@@ -127,9 +120,9 @@ html, body {
 	justify-content: center;
 	gap: 8px;
 	padding: 12px 18px;
-	background: #0066cc;
-	color: #ffffff;
-	border: 1px solid #004c99;
+	background: #00cc66;
+	color: #06240f;
+	border: 1px solid #007a3d;
 	border-radius: 8px;
 	font-family: inherit;
 	font-size: 14px;
@@ -139,7 +132,7 @@ html, body {
 }
 
 .btn-primary:hover {
-	background: #0077ee;
+	background: #33d67f;
 }
 
 .btn-primary:disabled {
@@ -299,6 +292,16 @@ td {
 	color: #ffffff;
 }
 
+td.num-agua,
+th.col-agua {
+	color: #0066cc;
+}
+
+td.num-esgoto,
+th.col-esgoto {
+	color: #cc6600;
+}
+
 tbody tr:hover {
 	background: rgba(255,255,255,0.05);
 }
@@ -331,14 +334,10 @@ tbody tr:hover {
 		max-height: 72px;
 	}
 
-	.logo-rio-verde {
-		max-width: 130px;
-		height: 72px;
-	}
-
-	.logo-amaegis {
-		max-width: 120px;
-		height: 72px;
+	.logo-amae {
+		max-width: 168px;
+		height: 64px;
+		max-height: 64px;
 	}
 
 	.header-title h1 {

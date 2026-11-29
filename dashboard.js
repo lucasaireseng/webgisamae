@@ -1,10 +1,25 @@
 const GEOJSON_URL = encodeURI('ARQUIVO JGESON/GERAL.geojson');
 
-const PALETTE = [
-	'#00cc66', '#0099ff', '#ffcc00', '#ff6600', '#cc66ff',
-	'#66cccc', '#ff3366', '#99cc33', '#3388ff', '#e60000',
-	'#00aacc', '#ff9900', '#66ff99', '#aa66ff', '#cccc66'
-];
+const COR_GERAL = '#00cc66';
+const COR_GERAL_BORDA = '#007a3d';
+const COR_ESGOTO = '#cc6600';
+const COR_ESGOTO_BORDA = '#7a3d00';
+const COR_AGUA = '#0066cc';
+const COR_AGUA_BORDA = '#003d7a';
+
+function normalizeTema(value) {
+	return cleanText(value)
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toUpperCase();
+}
+
+function colorForTema(label) {
+	const tema = normalizeTema(label);
+	if (tema.includes('ESGOTO')) return { fill: COR_ESGOTO, stroke: COR_ESGOTO_BORDA };
+	if (tema.includes('AGUA')) return { fill: COR_AGUA, stroke: COR_AGUA_BORDA };
+	return { fill: COR_GERAL, stroke: COR_GERAL_BORDA };
+}
 
 const chartDefaults = {
 	color: '#ffffff',
@@ -136,8 +151,8 @@ function renderLastMonthAnalysis(records) {
 			datasets: [{
 				label: 'Ocorrências',
 				data: topEntries.map(([, value]) => value),
-				backgroundColor: '#00cc66',
-				borderColor: '#007a3d',
+				backgroundColor: COR_GERAL,
+				borderColor: COR_GERAL_BORDA,
 				borderWidth: 1
 			}]
 		},
@@ -187,14 +202,6 @@ function sortEntries(counts, limit) {
 	return typeof limit === 'number' ? entries.slice(0, limit) : entries;
 }
 
-function colorsFor(n) {
-	const colors = [];
-	for (let i = 0; i < n; i++) {
-		colors.push(PALETTE[i % PALETTE.length]);
-	}
-	return colors;
-}
-
 function setStatus(message, isError) {
 	const el = document.getElementById('dashboard-status');
 	el.textContent = message;
@@ -221,8 +228,8 @@ function renderTemaChart(records) {
 			labels: entries.map(([label]) => label),
 			datasets: [{
 				data: entries.map(([, value]) => value),
-				backgroundColor: colorsFor(entries.length),
-				borderColor: '#1a1a1a',
+				backgroundColor: entries.map(([label]) => colorForTema(label).fill),
+				borderColor: entries.map(([label]) => colorForTema(label).stroke),
 				borderWidth: 2
 			}]
 		},
@@ -243,8 +250,8 @@ function renderAssuntoChart(records) {
 			datasets: [{
 				label: 'Registros',
 				data: entries.map(([, value]) => value),
-				backgroundColor: '#0099ff',
-				borderColor: '#0066cc',
+				backgroundColor: COR_GERAL,
+				borderColor: COR_GERAL_BORDA,
 				borderWidth: 1
 			}]
 		},
@@ -279,8 +286,8 @@ function renderBairroChart(records) {
 			datasets: [{
 				label: 'Registros',
 				data: entries.map(([, value]) => value),
-				backgroundColor: '#ffcc00',
-				borderColor: '#c9a000',
+				backgroundColor: COR_GERAL,
+				borderColor: COR_GERAL_BORDA,
 				borderWidth: 1
 			}]
 		},
@@ -364,8 +371,8 @@ function renderLast30DaysBairroChart(records) {
 			datasets: [{
 				label: 'Ocorrências (30 dias)',
 				data: entries.map(([, value]) => value),
-				backgroundColor: '#0099ff',
-				borderColor: '#0066cc',
+				backgroundColor: COR_GERAL,
+				borderColor: COR_GERAL_BORDA,
 				borderWidth: 1
 			}]
 		},
@@ -396,14 +403,14 @@ function renderTemaAssuntoChart(records) {
 	const assuntos = sortEntries(countBy(records, 'Assunto')).map(([label]) => label);
 	const temas = sortEntries(countBy(records, 'Tema')).map(([label]) => label);
 
-	const datasets = temas.map((tema, index) => {
+	const datasets = temas.map((tema) => {
 		const data = assuntos.map(assunto =>
 			records.filter(r => cleanText(r.Tema) === tema && cleanText(r.Assunto) === assunto).length
 		);
 		return {
 			label: tema,
 			data,
-			backgroundColor: PALETTE[index % PALETTE.length],
+			backgroundColor: colorForTema(tema).fill,
 			stack: 'tema'
 		};
 	});
@@ -457,8 +464,8 @@ function renderBairroTable(records) {
 			<tr>
 				<td>${bairro}</td>
 				<td>${stats.total}</td>
-				<td>${stats.agua}</td>
-				<td>${stats.esgoto}</td>
+				<td class="num-agua">${stats.agua}</td>
+				<td class="num-esgoto">${stats.esgoto}</td>
 			</tr>
 		`).join('');
 
@@ -573,7 +580,7 @@ async function gerarRelatorioDashboard(dadosGeral) {
 	const { jsPDF } = window.jspdf;
 	const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-	const primaryColor = [0, 102, 204];
+	const primaryColor = [0, 204, 102];
 	const textColor = [40, 40, 40];
 	const siteEmissao = window.location.href.split('?')[0] ||
 		'https://lucasaireseng.github.io/webgisamae/dashboard.html';
@@ -596,33 +603,29 @@ async function gerarRelatorioDashboard(dadosGeral) {
 	}
 
 	try {
-		const [logoRioVerde, logoAmae] = await Promise.all([
-			loadImageAsDataUrl('LOGO/LOGO RIO VERDE.png'),
-			loadImageAsDataUrl('LOGO/AMAEGIS.jpg')
-		]);
+		const logoAmae = await loadImageAsDataUrl('LOGO/LOGO AMAE.png');
 
-		// Cabeçalho detalhado com logomarcas
+		// Cabeçalho detalhado com a logomarca AMAE
 		doc.setFillColor(26, 26, 26);
 		doc.rect(0, 0, 210, 36, 'F');
 
-		if (logoAmae) doc.addImage(logoAmae, 'JPEG', 12, 6, 24, 18);
-		if (logoRioVerde) doc.addImage(logoRioVerde, 'PNG', 40, 6, 24, 18);
+		if (logoAmae) doc.addImage(logoAmae, 'PNG', 12, 8, 58, 16);
 
 		doc.setFont('times', 'bold');
 		doc.setFontSize(15);
 		doc.setTextColor(255, 255, 255);
-		doc.text('Dashboard AMAE', 105, 12, { align: 'center' });
+		doc.text('Dashboard AMAE', 148, 14, { align: 'center' });
 
 		doc.setFont('times', 'normal');
 		doc.setFontSize(10);
-		doc.text('WebGIS AMAE – Sistema de Informações Geográficas', 105, 18, { align: 'center' });
+		doc.text('WebGIS AMAE – Sistema de Informações Geográficas', 148, 20, { align: 'center' });
 		doc.setFontSize(9);
-		doc.text('Análise da camada GERAL — Rio Verde/GO', 105, 24, { align: 'center' });
+		doc.text('Análise da camada GERAL — Rio Verde/GO', 148, 26, { align: 'center' });
 		doc.setFontSize(8);
 		doc.setTextColor(200, 200, 200);
-		doc.text(`Emissão: ${dataEmissao}`, 105, 30, { align: 'center' });
+		doc.text(`Emissão: ${dataEmissao}`, 148, 32, { align: 'center' });
 
-		doc.setDrawColor(0, 102, 204);
+		doc.setDrawColor(0, 204, 102);
 		doc.setLineWidth(1);
 		doc.line(14, 36.5, 196, 36.5);
 

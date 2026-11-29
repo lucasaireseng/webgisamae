@@ -49,6 +49,8 @@ let layerGroups = {
 	'geral': null,
 	'bairros': null,
 	'bacias': null,
+	'zona-expansao': null,
+	'contrato-esgoto': null,
 	'rede-agua': null,
 	'rede-esgoto': null
 };
@@ -60,6 +62,8 @@ let layersLoaded = {
 	'geral': false,
 	'bairros': false,
 	'bacias': false,
+	'zona-expansao': false,
+	'contrato-esgoto': false,
 	'rede-agua': false,
 	'rede-esgoto': false
 };
@@ -454,6 +458,16 @@ document.addEventListener('DOMContentLoaded', function() {
 		toggleLayer('bacias', this.checked);
 	});
 
+	document.getElementById('layer-zona-expansao').addEventListener('change', function() {
+		console.log('Checkbox ZONA DE EXPANSÃO alterado:', this.checked);
+		toggleLayer('zona-expansao', this.checked);
+	});
+
+	document.getElementById('layer-contrato-esgoto').addEventListener('change', function() {
+		console.log('Checkbox CONTRATO DE ESGOTO alterado:', this.checked);
+		toggleLayer('contrato-esgoto', this.checked);
+	});
+
 	document.getElementById('layer-rede-agua').addEventListener('change', function() {
 		console.log('Checkbox REDE DE ÁGUA alterado:', this.checked);
 		toggleLayer('rede-agua', this.checked);
@@ -571,6 +585,8 @@ function getLayerName(layer) {
 	if (layer === layerGroups['geral']) return 'GERAL';
 	if (layer === layerGroups['bairros']) return 'BAIRROS';
 	if (layer === layerGroups['bacias']) return 'BACIAS DE ABASTECIMENTO';
+	if (layer === layerGroups['zona-expansao']) return 'ZONA DE EXPANSÃO';
+	if (layer === layerGroups['contrato-esgoto']) return 'CONTRATO DE ESGOTO';
 	if (layer === layerGroups['rede-agua']) return 'REDE DE ÁGUA';
 	if (layer === layerGroups['rede-esgoto']) return 'REDE DE ESGOTO';
 	return 'Desconhecida';
@@ -792,6 +808,49 @@ loadGeoJSON('ARQUIVO JGESON/BACIAS DE ABASTECIMENTO.geojson', {
 		checkAllLayersLoaded();
 	} else {
 		console.error('Falha ao carregar camada BACIAS DE ABASTECIMENTO');
+	}
+});
+
+// ZONA DE EXPANSÃO — preenchimento roxo transparente e borda nítida
+loadGeoJSON('ARQUIVO JGESON/ZONA DE EXPANSÃO.geojson', {
+	style: {
+		color: '#5b21b6',
+		weight: 3,
+		opacity: 1,
+		fillColor: '#a855f7',
+		fillOpacity: 0.18
+	}
+}).then(layer => {
+	if (layer) {
+		layerGroups['zona-expansao'] = layer;
+		layersLoaded['zona-expansao'] = true;
+		console.log('Camada ZONA DE EXPANSÃO carregada (não ativa)');
+		console.log('Features na camada ZONA DE EXPANSÃO:', layer.getLayers().length);
+		checkAllLayersLoaded();
+	} else {
+		console.error('Falha ao carregar camada ZONA DE EXPANSÃO');
+	}
+});
+
+// CONTRATO DE ESGOTO — preenchimento branco transparente e contorno claro
+loadGeoJSON('ARQUIVO JGESON/CONTRATO DE ESGOTO.geojson', {
+	style: {
+		color: '#ffffff',
+		weight: 3,
+		opacity: 1,
+		fillColor: '#ffffff',
+		fillOpacity: 0.16,
+		className: 'layer-contrato-esgoto'
+	}
+}).then(layer => {
+	if (layer) {
+		layerGroups['contrato-esgoto'] = layer;
+		layersLoaded['contrato-esgoto'] = true;
+		console.log('Camada CONTRATO DE ESGOTO carregada (não ativa)');
+		console.log('Features na camada CONTRATO DE ESGOTO:', layer.getLayers().length);
+		checkAllLayersLoaded();
+	} else {
+		console.error('Falha ao carregar camada CONTRATO DE ESGOTO');
 	}
 });
 
