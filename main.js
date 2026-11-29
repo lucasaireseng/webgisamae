@@ -593,9 +593,12 @@ function getLayerName(layer) {
 }
 
 // Função para carregar arquivos GeoJSON
+const LAYER_DATA_VERSION = '20261129c';
+
 function loadGeoJSON(url, options) {
-	console.log(`Carregando: ${url}`);
-	return fetch(url)
+	const versionedUrl = `${url}${url.includes('?') ? '&' : '?'}v=${LAYER_DATA_VERSION}`;
+	console.log(`Carregando: ${versionedUrl}`);
+	return fetch(encodeURI(versionedUrl))
 		.then(response => {
 			console.log(`Status: ${response.status}`);
 			if (!response.ok) {

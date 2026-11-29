@@ -1,4 +1,4 @@
-const GEOJSON_URL = encodeURI('ARQUIVO JGESON/GERAL.geojson');
+const GEOJSON_URL = encodeURI('ARQUIVO JGESON/GERAL.geojson') + '?v=20261129c';
 
 const COR_GERAL = '#00cc66';
 const COR_GERAL_BORDA = '#007a3d';
