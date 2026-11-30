@@ -28,7 +28,7 @@ const chartDefaults = {
 		legend: {
 			labels: {
 				color: '#ffffff',
-				font: { family: "'Times New Roman', Times, serif", size: 12 }
+				font: { family: 'Inter, sans-serif', size: 12 }
 			}
 		},
 		tooltip: {
@@ -42,7 +42,7 @@ const chartDefaults = {
 };
 
 Chart.defaults.color = '#cccccc';
-Chart.defaults.font.family = "'Times New Roman', Times, serif";
+Chart.defaults.font.family = 'Inter, sans-serif';
 Chart.defaults.borderColor = '#444444';
 
 function cleanText(value) {
@@ -533,7 +533,7 @@ function ensureReportSpace(doc, currentY, needed = 42) {
 
 function addReportSectionTitle(doc, title, y, primaryColor) {
 	y = ensureReportSpace(doc, y, 20);
-	doc.setFont('times', 'bold');
+	doc.setFont('helvetica', 'bold');
 	doc.setFontSize(12);
 	doc.setTextColor(...primaryColor);
 	doc.text(title, 14, y);
@@ -541,7 +541,7 @@ function addReportSectionTitle(doc, title, y, primaryColor) {
 }
 
 function addReportDescriptiveText(doc, texto, y) {
-	doc.setFont('times', 'italic');
+	doc.setFont('helvetica', 'italic');
 	doc.setFontSize(10);
 	doc.setTextColor(70, 70, 70);
 	const linhas = doc.splitTextToSize(texto, 182);
@@ -561,7 +561,7 @@ function aplicarRodapeRelatorio(doc, dataEmissao, siteEmissao) {
 		doc.setLineWidth(0.3);
 		doc.line(14, pageH - 14, pageW - 14, pageH - 14);
 
-		doc.setFont('times', 'normal');
+		doc.setFont('helvetica', 'normal');
 		doc.setFontSize(8);
 		doc.setTextColor(90);
 
@@ -611,14 +611,14 @@ async function gerarRelatorioDashboard(dadosGeral) {
 
 		if (logoAmae) doc.addImage(logoAmae, 'PNG', 12, 8, 58, 16);
 
-		doc.setFont('times', 'bold');
+		doc.setFont('helvetica', 'bold');
 		doc.setFontSize(15);
 		doc.setTextColor(255, 255, 255);
 		doc.text('Dashboard AMAE', 148, 14, { align: 'center' });
 
-		doc.setFont('times', 'normal');
+		doc.setFont('helvetica', 'normal');
 		doc.setFontSize(10);
-		doc.text('WebGIS AMAE – Sistema de Informações Geográficas', 148, 20, { align: 'center' });
+		doc.text('Geoportal da AMAE – Sistema de Informações Geográficas', 148, 20, { align: 'center' });
 		doc.setFontSize(9);
 		doc.text('Análise da camada GERAL — Rio Verde/GO', 148, 26, { align: 'center' });
 		doc.setFontSize(8);
@@ -631,7 +631,7 @@ async function gerarRelatorioDashboard(dadosGeral) {
 
 		let currentY = 44;
 
-		doc.setFont('times', 'italic');
+		doc.setFont('helvetica', 'italic');
 		doc.setFontSize(9);
 		doc.setTextColor(70, 70, 70);
 		const intro = `Este documento consolida a análise executiva dos dados operacionais do Dashboard AMAE, com diagnósticos textuais e tabelas geradas automaticamente a partir da camada GERAL.`;
@@ -677,12 +677,12 @@ async function gerarRelatorioDashboard(dadosGeral) {
 				fillColor: primaryColor,
 				textColor: 255,
 				fontStyle: 'bold',
-				font: 'times',
+				font: 'helvetica',
 				fontSize: 9
 			},
 			theme: 'striped',
 			margin: { left: 14, right: 14, bottom: 20 },
-			styles: { font: 'times', fontSize: 9, textColor: textColor },
+			styles: { font: 'helvetica', fontSize: 9, textColor: textColor },
 			alternateRowStyles: { fillColor: [245, 248, 252] }
 		};
 

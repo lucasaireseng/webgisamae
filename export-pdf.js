@@ -437,7 +437,7 @@
 			doc.setFont('helvetica', 'bold');
 			doc.setFontSize(13);
 			doc.text(
-				'WebGIS AMAE – Sistema de Informações Geográficas (Rio Verde/GO)',
+				'Geoportal da AMAE – Sistema de Informações Geográficas (Rio Verde/GO)',
 				margin + 56,
 				10
 			);
