@@ -133,6 +133,84 @@ html, body {
 	cursor: wait;
 }
 
+.sidebar-tools {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.sidebar-tool-btn {
+	width: 100%;
+	margin: 0;
+	cursor: pointer;
+	font-family: inherit;
+}
+
+.sidebar-tools .sidebar-export-btn {
+	margin-top: 0;
+}
+
+.sidebar-tool-btn.is-active {
+	background: rgba(255, 225, 74, 0.28);
+	border-color: #ffe14a;
+	color: #ffe14a;
+}
+
+.measure-clear-btn {
+	background: rgba(255, 255, 255, 0.08);
+	border-color: #888888;
+}
+
+.measure-clear-btn:hover:not(:disabled) {
+	background: rgba(255, 255, 255, 0.16);
+}
+
+.measure-clear-btn:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.measure-result {
+	margin: 0;
+	padding: 12px;
+	background: rgba(0, 0, 0, 0.45);
+	border: 1px solid #ffe14a;
+	border-radius: 8px;
+	color: #ffe14a;
+	font-size: 16px;
+	font-weight: 700;
+	text-align: center;
+	line-height: 1.35;
+}
+
+.measure-hint {
+	margin: 0;
+	color: #cccccc;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.measure-label {
+	background: rgba(26, 26, 26, 0.94);
+	border: 1px solid #ffe14a;
+	color: #ffe14a;
+	font-family: 'Times New Roman', Times, serif;
+	font-weight: 700;
+	font-size: 14px;
+	padding: 4px 8px;
+	border-radius: 6px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.leaflet-tooltip.measure-label::before {
+	border-top-color: rgba(26, 26, 26, 0.94);
+}
+
+.leaflet-container.measuring-cursor,
+.leaflet-container.measuring-cursor .leaflet-interactive {
+	cursor: crosshair !important;
+}
+
 /* Botão flutuante (mobile) */
 .mobile-menu-btn {
 	display: none;

@@ -195,7 +195,7 @@ function getCurrentLocation() {
 	}
 	
 	// Mostra indicador de carregamento
-	locationBtn.innerHTML = '⏳';
+	locationBtn.textContent = 'Buscando…';
 	locationBtn.disabled = true;
 	
 	navigator.geolocation.getCurrentPosition(
@@ -239,7 +239,7 @@ function getCurrentLocation() {
 			}).addTo(map);
 			
 			// Restaura o botão
-			locationBtn.innerHTML = '📍';
+			locationBtn.textContent = 'Meu local';
 			locationBtn.disabled = false;
 			
 			console.log('✅ Localização centralizada no mapa');
@@ -266,7 +266,7 @@ function getCurrentLocation() {
 			alert(errorMessage);
 			
 			// Restaura o botão
-			locationBtn.innerHTML = '📍';
+			locationBtn.textContent = 'Meu local';
 			locationBtn.disabled = false;
 		},
 		{
@@ -284,36 +284,288 @@ function setMapLimits() {
 		[-17.70, -50.80]  // Nordeste
 	);
 	map.setMaxBounds(maxBounds);
-	
-	// Adiciona botão para centralizar em Rio Verde
-	const centerButton = L.control({position: 'topright'});
-	centerButton.onAdd = function(map) {
-		const div = L.DomUtil.create('div', 'center-rio-verde-btn');
-		div.innerHTML = '<button title="Centralizar em Rio Verde">🏙️</button>';
-		div.style.cssText = 'background: white; padding: 5px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); margin-bottom: 5px;';
-		
-		div.onclick = function() {
-			centerOnRioVerde();
-		};
-		
-		return div;
+}
+
+function formatMeasureDistance(meters) {
+	const metersLabel = meters.toLocaleString('pt-BR', { maximumFractionDigits: meters >= 1000 ? 0 : 1 }) + ' m';
+	if (meters >= 1000) {
+		const km = (meters / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+		return `${km} km (${metersLabel})`;
+	}
+	return metersLabel;
+}
+
+function formatMeasureArea(squareMeters) {
+	const metersLabel = squareMeters.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + ' m²';
+	if (squareMeters >= 10000) {
+		const hectares = (squareMeters / 10000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+		return `${hectares} ha (${metersLabel})`;
+	}
+	return metersLabel;
+}
+
+function geodesicRingArea(latlngs) {
+	if (latlngs.length < 3) return 0;
+	const earthRadius = 6378137;
+	let area = 0;
+	for (let i = 0; i < latlngs.length; i++) {
+		const current = latlngs[i];
+		const next = latlngs[(i + 1) % latlngs.length];
+		const lngDelta = (next.lng - current.lng) * Math.PI / 180;
+		const lat1 = current.lat * Math.PI / 180;
+		const lat2 = next.lat * Math.PI / 180;
+		area += lngDelta * (2 + Math.sin(lat1) + Math.sin(lat2));
+	}
+	return Math.abs(area * earthRadius * earthRadius / 2);
+}
+
+function pathLengthMeters(latlngs) {
+	let total = 0;
+	for (let i = 1; i < latlngs.length; i++) {
+		total += map.distance(latlngs[i - 1], latlngs[i]);
+	}
+	return total;
+}
+
+function initMeasureTools(onStart) {
+	const btnDistance = document.getElementById('btn-measure-distance');
+	const btnArea = document.getElementById('btn-measure-area');
+	const btnClear = document.getElementById('btn-measure-clear');
+	const resultEl = document.getElementById('measure-result');
+	const hintEl = document.getElementById('measure-hint');
+	if (!btnDistance || !btnArea || !btnClear || !resultEl || !hintEl) return;
+
+	if (!map.getPane('measurePane')) {
+		map.createPane('measurePane');
+		const pane = map.getPane('measurePane');
+		pane.style.zIndex = 650;
+		pane.style.pointerEvents = 'none';
+	}
+
+	const state = {
+		mode: null,
+		active: false,
+		points: [],
+		group: L.featureGroup().addTo(map),
+		label: null,
+		frame: 0
 	};
-	centerButton.addTo(map);
-	
-	// Adiciona botão para localização atual
-	const locationButton = L.control({position: 'topright'});
-	locationButton.onAdd = function(map) {
-		const div = L.DomUtil.create('div', 'location-btn');
-		div.innerHTML = '<button title="Seu Local" id="location-btn">📍</button>';
-		div.style.cssText = 'background: white; padding: 5px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);';
-		
-		div.onclick = function() {
-			getCurrentLocation();
-		};
-		
-		return div;
-	};
-	locationButton.addTo(map);
+
+	function measureText(latlngs) {
+		if (!state.mode || latlngs.length < 2) return '';
+		if (state.mode === 'distance') {
+			if (latlngs.length < 2) return '';
+			return 'Distância: ' + formatMeasureDistance(pathLengthMeters(latlngs));
+		}
+		if (latlngs.length < 3) return '';
+		return 'Área: ' + formatMeasureArea(geodesicRingArea(latlngs));
+	}
+
+	function setResult(text) {
+		resultEl.hidden = !text;
+		resultEl.textContent = text || '';
+	}
+
+	function setHint(text) {
+		hintEl.hidden = !text;
+		hintEl.textContent = text || '';
+	}
+
+	function removeLabel() {
+		if (state.label) {
+			map.removeLayer(state.label);
+			state.label = null;
+		}
+	}
+
+	function updateButtons() {
+		const distanceOn = state.mode === 'distance' && state.active;
+		const areaOn = state.mode === 'area' && state.active;
+		btnDistance.classList.toggle('is-active', distanceOn);
+		btnArea.classList.toggle('is-active', areaOn);
+		btnDistance.setAttribute('aria-pressed', distanceOn ? 'true' : 'false');
+		btnArea.setAttribute('aria-pressed', areaOn ? 'true' : 'false');
+		btnClear.disabled = !state.active && state.points.length === 0;
+	}
+
+	function draw(cursorLatLng) {
+		state.group.clearLayers();
+		removeLabel();
+
+		const committed = state.points.slice();
+		const preview = cursorLatLng && state.active && committed.length
+			? committed.concat([cursorLatLng])
+			: committed;
+
+		committed.forEach(function(latlng) {
+			L.circleMarker(latlng, {
+				pane: 'measurePane',
+				radius: 5,
+				color: '#1a1a1a',
+				weight: 2,
+				fillColor: '#ffe14a',
+				fillOpacity: 1,
+				interactive: false
+			}).addTo(state.group);
+		});
+
+		if (state.mode === 'distance' && committed.length >= 2) {
+			L.polyline(committed, {
+				pane: 'measurePane',
+				color: '#ffe14a',
+				weight: 3,
+				interactive: false
+			}).addTo(state.group);
+		}
+
+		if (state.mode === 'area' && committed.length >= 3) {
+			L.polygon(committed, {
+				pane: 'measurePane',
+				color: '#ffe14a',
+				weight: 3,
+				fillColor: '#ffe14a',
+				fillOpacity: 0.2,
+				interactive: false
+			}).addTo(state.group);
+		}
+
+		if (state.active && cursorLatLng && committed.length >= 1) {
+			const band = [committed[committed.length - 1], cursorLatLng];
+			if (state.mode === 'area' && committed.length >= 2) {
+				band.push(committed[0]);
+			}
+			L.polyline(band, {
+				pane: 'measurePane',
+				color: '#ffe14a',
+				weight: 2,
+				dashArray: '6 6',
+				opacity: 0.9,
+				interactive: false
+			}).addTo(state.group);
+		}
+
+		const measured = measureText(state.active && cursorLatLng ? preview : committed);
+		let text = measured;
+		if (!text && state.active) {
+			text = state.mode === 'distance'
+				? 'Distância: clique no próximo ponto'
+				: 'Área: marque pelo menos 3 pontos';
+		}
+		setResult(text);
+		if (measured && preview.length) {
+			state.label = L.tooltip({
+				permanent: true,
+				direction: 'top',
+				className: 'measure-label',
+				offset: [0, -10],
+				opacity: 1
+			}).setLatLng(preview[preview.length - 1]).setContent(measured);
+			state.label.addTo(map);
+		}
+	}
+
+	function setCursor(measuring) {
+		map.getContainer().classList.toggle('measuring-cursor', measuring);
+		if (measuring) {
+			map.doubleClickZoom.disable();
+		} else {
+			map.doubleClickZoom.enable();
+		}
+	}
+
+	function finishMeasure() {
+		if (!state.mode) return;
+		state.active = false;
+		setCursor(false);
+		draw(null);
+		if (state.points.length) {
+			setHint('Medição encerrada. Use Limpar medição para apagar.');
+		} else {
+			setHint('');
+			setResult('');
+			state.mode = null;
+		}
+		updateButtons();
+	}
+
+	function clearMeasure() {
+		state.mode = null;
+		state.active = false;
+		state.points = [];
+		state.group.clearLayers();
+		removeLabel();
+		setCursor(false);
+		setResult('');
+		setHint('');
+		updateButtons();
+	}
+
+	function startMeasure(mode) {
+		if (state.mode === mode && state.active) {
+			finishMeasure();
+			return;
+		}
+		clearMeasure();
+		state.mode = mode;
+		state.active = true;
+		setCursor(true);
+		setHint(mode === 'distance'
+			? 'Clique no mapa para marcar a distância. Duplo clique encerra.'
+			: 'Clique no mapa para fechar a área. Duplo clique encerra.');
+		setResult(mode === 'distance'
+			? 'Distância: clique no próximo ponto'
+			: 'Área: marque pelo menos 3 pontos');
+		updateButtons();
+		if (typeof onStart === 'function') onStart();
+	}
+
+	btnDistance.addEventListener('click', function() {
+		startMeasure('distance');
+	});
+	btnArea.addEventListener('click', function() {
+		startMeasure('area');
+	});
+	btnClear.addEventListener('click', clearMeasure);
+
+	function eventOnMapControl(domEvent) {
+		return Boolean(domEvent.target && domEvent.target.closest && domEvent.target.closest('.leaflet-control'));
+	}
+
+	map.getContainer().addEventListener('click', function(domEvent) {
+		if (!state.active || eventOnMapControl(domEvent)) return;
+		state.points.push(map.mouseEventToLatLng(domEvent));
+		draw(null);
+		updateButtons();
+	}, true);
+
+	map.on('mousemove', function(event) {
+		if (!state.active || !state.points.length) return;
+		if (state.frame) cancelAnimationFrame(state.frame);
+		state.frame = requestAnimationFrame(function() {
+			state.frame = 0;
+			if (state.active) draw(event.latlng);
+		});
+	});
+
+	map.getContainer().addEventListener('dblclick', function(domEvent) {
+		if (!state.active || eventOnMapControl(domEvent)) return;
+		domEvent.preventDefault();
+		domEvent.stopPropagation();
+		if (state.points.length >= 2) {
+			const last = state.points[state.points.length - 1];
+			const previous = state.points[state.points.length - 2];
+			if (map.distance(last, previous) < 1) {
+				state.points.pop();
+			}
+		}
+		finishMeasure();
+	}, true);
+
+	document.addEventListener('keydown', function(event) {
+		if (event.key === 'Escape' && (state.active || state.points.length)) {
+			clearMeasure();
+		}
+	});
 }
 
 // Event listeners para a sidebar
@@ -476,6 +728,12 @@ document.addEventListener('DOMContentLoaded', function() {
 	document.getElementById('layer-rede-esgoto').addEventListener('change', function() {
 		console.log('Checkbox REDE DE ESGOTO alterado:', this.checked);
 		toggleLayer('rede-esgoto', this.checked);
+	});
+
+	document.getElementById('btn-center-rioverde').addEventListener('click', centerOnRioVerde);
+	document.getElementById('location-btn').addEventListener('click', getCurrentLocation);
+	initMeasureTools(function() {
+		if (isMobile()) setSidebarOpen(false);
 	});
 });
 

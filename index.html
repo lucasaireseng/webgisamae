@@ -5,7 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>WebGIS AMAE - Leaflet</title>
 	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-	<link rel="stylesheet" href="styles.css?v=20261129c">
+	<link rel="stylesheet" href="styles.css?v=20261129e">
 </head>
 <body>
 	<!-- Cabeçalho com logo -->
@@ -35,8 +35,17 @@
 		<div class="sidebar-content">
 			<div class="layer-group">
 				<h3>Ferramentas</h3>
-				<a href="./dashboard.html" class="sidebar-link-btn">Dashboard</a>
-				<button type="button" id="btn-export-pdf" class="sidebar-link-btn sidebar-export-btn">Exportar PDF</button>
+				<div class="sidebar-tools">
+					<button type="button" id="btn-center-rioverde" class="sidebar-link-btn sidebar-tool-btn">Centralizar em Rio Verde</button>
+					<button type="button" id="location-btn" class="sidebar-link-btn sidebar-tool-btn">Meu local</button>
+					<button type="button" id="btn-measure-distance" class="sidebar-link-btn sidebar-tool-btn" aria-pressed="false">Medir distância</button>
+					<button type="button" id="btn-measure-area" class="sidebar-link-btn sidebar-tool-btn" aria-pressed="false">Medir área</button>
+					<button type="button" id="btn-measure-clear" class="sidebar-link-btn sidebar-tool-btn measure-clear-btn" disabled>Limpar medição</button>
+					<p id="measure-result" class="measure-result" hidden></p>
+					<p id="measure-hint" class="measure-hint" hidden></p>
+					<a href="./dashboard.html" class="sidebar-link-btn">Dashboard</a>
+					<button type="button" id="btn-export-pdf" class="sidebar-link-btn sidebar-export-btn">Exportar PDF</button>
+				</div>
 			</div>
 
 			<!-- Mapas de Fundo -->
@@ -129,8 +138,8 @@
 	<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-	<script src="main.js?v=20261129c"></script>
-	<script src="export-pdf.js?v=20261129c"></script>
+	<script src="main.js?v=20261129e"></script>
+	<script src="export-pdf.js?v=20261129e"></script>
 </body>
 </html>
 
